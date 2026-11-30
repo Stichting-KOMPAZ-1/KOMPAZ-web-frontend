@@ -103,7 +103,11 @@ const Carousel = ({ slides }: Props) => {
 								total: slides.length,
 							})}
 						>
-							<img className={style.image} src={slide.imageUrl} alt="" />
+							<img
+								className={style.image}
+								src={slide.imageUrl}
+								alt={slide.imageAlt ?? ""}
+							/>
 							<div className={style.text}>
 								<Heading
 									el="h2"
