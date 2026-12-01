@@ -28,7 +28,7 @@ const ContentBlock = ({ block }: Props) => {
 		case "Image":
 			return (
 				<TitledBlock title={block.title}>
-					<Image src={block.fileUrl} />
+					<Image src={block.fileUrl} alt={block.imageAlt} />
 				</TitledBlock>
 			);
 		case "Video":

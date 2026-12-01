@@ -11,7 +11,11 @@ type Props = {
 const Instruction = ({ block }: Props) => (
 	<section className={style.instruction}>
 		{block.fileUrl && (
-			<img className={style.image} src={block.fileUrl} alt="" />
+			<img
+				className={style.image}
+				src={block.fileUrl}
+				alt={block.imageAlt ?? ""}
+			/>
 		)}
 		<div className={style.text}>
 			{block.title && (
