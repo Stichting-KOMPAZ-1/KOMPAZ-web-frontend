@@ -54,7 +54,7 @@ static_sites:
       # client and fails on "Could not resolve ./heyapi/client.gen".
       - key: VITE_API_ORIGIN
         scope: BUILD_TIME
-        value: https://backend.kompaz.igne.link
+        value: https://en-0efyj5.eu-w1a.frbit.app
 
       # Google Analytics 4, inlined into the bundle. Each environment has a property
       # of its own, so test traffic never lands in another environment's figures.

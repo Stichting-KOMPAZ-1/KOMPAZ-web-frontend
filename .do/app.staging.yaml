@@ -47,7 +47,7 @@ static_sites:
       # client and fails on "Could not resolve ./heyapi/client.gen".
       - key: VITE_API_ORIGIN
         scope: BUILD_TIME
-        value: https://backend.kompaz.staging.igne.link
+        value: https://en-jf4twu.eu-w1a.frbit.app
 
       # Google Analytics 4, inlined into the bundle. Staging's own property, so
       # test traffic here never lands in production's figures.
