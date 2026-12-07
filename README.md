@@ -55,7 +55,7 @@ There are no passwords: you enter your e-mail address and the backend mails you 
 
 Vite generates the api-related files on every dev and build run, from the openapi spec. These files provide typesafe API clients and form validators.
 
-`openapi.json` is vendored from the backend, which owns the contract. Refresh it from `https://backend.kompaz.igne.link/docs/api.json`, so a contract change arrives as a reviewable diff. Never hand-edit it to make the frontend compile.
+`openapi.json` is vendored from the backend, which owns the contract. Refresh it from `https://en-0efyj5.eu-w1a.frbit.app/docs/api.json`, so a contract change arrives as a reviewable diff. Never hand-edit it to make the frontend compile.
 
 ### 💻 Editor setup
 
@@ -82,8 +82,8 @@ which also sends the backend's paths to the backend.
 
 | Branch        | Hostname                       | App                           | Backend                                    | Repository secret       |
 | ------------- | ------------------------------ | ----------------------------- | ------------------------------------------ | ----------------------- |
-| `develop`     | `https://kompaz.develop.igne.link` | `kompaz-web-frontend-dev`     | `https://backend.kompaz.igne.link`         | `DO_APP_ID_DEVELOPMENT` |
-| `staging`     | `https://kompaz.staging.igne.link` | `kompaz-web-frontend-staging` | `https://backend.kompaz.staging.igne.link` | `DO_APP_ID_STAGING`     |
+| `develop`     | `https://kompaz.develop.igne.link` | `kompaz-web-frontend-dev`     | `https://en-0efyj5.eu-w1a.frbit.app`       | `DO_APP_ID_DEVELOPMENT` |
+| `staging`     | `https://kompaz.staging.igne.link` | `kompaz-web-frontend-staging` | `https://en-jf4twu.eu-w1a.frbit.app`       | `DO_APP_ID_STAGING`     |
 | `main`        | not decided yet                | `kompaz-web-frontend`         | not deployed yet                           | `DO_APP_ID_PRODUCTION`  |
 
 A release is promoted, never skipped ahead: feature branches merge into
@@ -99,10 +99,10 @@ together when a change spans them.
 > placeholders and must not be applied yet. Production will run a proxy of its
 > own, not the shared one; see that file.
 >
-> The `api` origin in `proxy/proxy.json` is the backend's real public origin, not
-> its `*.frbit.app` default: development's default domain 301-redirects to
-> `backend.kompaz.igne.link`, and proxying to a redirect would send the browser
-> cross-origin on every call.
+> The `api` origin in `proxy/proxy.json` is the backend's `*.frbit.app` default
+> domain. Do not give the fortrabbit environment a custom main domain: its default
+> domain would then 301-redirect to it, and proxying to a redirect sends the
+> browser cross-origin on every call.
 
 ### 🔁 The pipeline
 
@@ -130,7 +130,7 @@ the origin [`proxy/proxy.json`](./proxy/proxy.json) names for it.
 
 | Path                                                     | Goes to                                            |
 | -------------------------------------------------------- | -------------------------------------------------- |
-| `/api`, `/sanctum`                                       | the backend (`api`), `backend.kompaz.*.igne.link`  |
+| `/api`, `/sanctum`                                       | the backend (`api`), its `*.frbit.app` domain      |
 | `/nova`, `/nova-api`, `/nova-vendor`, `/vendor/nova`, `/beheer` | the backend: the admin panel, see below     |
 | everything else                                          | this app (`web`), on its own `….ondigitalocean.app` hostname |
 
@@ -152,7 +152,7 @@ secret `PROXY_SHARED_TOKEN`.
 | Variable           | Scope      | Example                            |
 | ------------------ | ---------- | ---------------------------------- |
 | `VITE_API_BASEURL` | build time | `/api`                             |
-| `VITE_API_ORIGIN`  | build time | `https://backend.kompaz.igne.link` |
+| `VITE_API_ORIGIN`  | build time | `https://en-0efyj5.eu-w1a.frbit.app` |
 
 `VITE_API_BASEURL` is inlined into the bundle by Vite and so must be a build-time
 variable. `VITE_API_ORIGIN` is build-time too, for another reason: the build
