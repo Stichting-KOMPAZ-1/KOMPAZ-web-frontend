@@ -74,7 +74,7 @@
 				}
 			},
 			"hosts": {
-				"<production hostname>": {
+				"academievoorzelfzorgnederland.nl": {
 					"origin": "web",
 					"primary": true,
 					"paths": {
@@ -86,6 +86,9 @@
 						"/vendor/nova": "api",
 						"/beheer": "api"
 					}
+				},
+				"www.academievoorzelfzorgnederland.nl": {
+					"redirect": "academievoorzelfzorgnederland.nl"
 				}
 			}
 		}

@@ -19,8 +19,10 @@ alerts:
   - rule: DOMAIN_FAILED
 
 domains:
-  - domain: <production hostname>
+  - domain: academievoorzelfzorgnederland.nl
     type: PRIMARY
+  - domain: www.academievoorzelfzorgnederland.nl
+    type: ALIAS
 
 services:
   - name: proxy
@@ -86,7 +88,14 @@ ingress:
         name: proxy
       match:
         authority:
-          exact: <production hostname>
+          exact: academievoorzelfzorgnederland.nl
+        path:
+          prefix: /
+    - component:
+        name: proxy
+      match:
+        authority:
+          exact: www.academievoorzelfzorgnederland.nl
         path:
           prefix: /
     # Last: the app's own *.ondigitalocean.app hostname stays on the static site,
