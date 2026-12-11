@@ -1,70 +1,38 @@
-import { CheckboxGroup as BaseCheckboxGroup } from "@base-ui/react/checkbox-group";
-import { Field as BaseField } from "@base-ui/react/field";
-import { useFieldContext } from "lib/forms";
-import Field from "../field/field";
-import Checkbox from "./checkbox";
-import style from "./checkbox.module.scss";
+import { useFieldContext } from "lib/forms/form-context";
+import { visibleError } from "lib/forms/validation-helpers";
 
-export type CheckboxGroupItem = Readonly<{
-	label: string;
-	value: string;
-}>;
+import { Field, FieldError } from "../field/field";
+import { CheckboxGroup } from "./checkbox-group";
 
-type Props = {
-	fieldLabel: string;
-	items: CheckboxGroupItem[];
-	required?: boolean;
-	description?: string;
+type Props = Omit<
+	React.ComponentProps<typeof CheckboxGroup>,
+	"value" | "onValueChange" | "className" | "legend"
+> & {
+	label?: string;
+	className?: string;
 };
 
-/**
- * A list of multiple checkboxes for tanstack form.
- * All checkboxes have the same name. The value will be an array of checked checkbox strings
- */
-const TSFCheckboxGroup = ({
-	fieldLabel,
-	description,
-	required,
-	items,
-}: Props) => {
+export function TSFCheckboxGroup({ label, className, ...props }: Props) {
 	const field = useFieldContext<string[]>();
+	const error = visibleError(field.state.meta);
 
 	return (
-		<Field.Root>
-			<Field.LabelLike required={required}>
-				{fieldLabel}
-			</Field.LabelLike>
-			<BaseCheckboxGroup
-				aria-labelledby={`${field.name}-label`}
-				className={style.checkboxGroup}
+		<Field
+			className={className}
+			invalid={error !== undefined}
+			touched={field.state.meta.isTouched}
+			dirty={field.state.meta.isDirty}
+		>
+			<CheckboxGroup
+				{...props}
+				legend={label}
 				value={field.state.value}
 				onValueChange={(value) => field.handleChange(value)}
-			>
-				{items.map(({ label, value }) => (
-					<Field.Item
-						key={value}
-						render={(props) => (
-							<BaseField.Label
-								className={style.label}
-								{...props}
-							/>
-						)}
-					>
-						<Checkbox
-							id={`${field.name}-${value}`}
-							value={value}
-							onBlur={field.handleBlur}
-							aria-invalid={!field.state.meta.isValid}
-						/>
-
-						{label}
-					</Field.Item>
-				))}
-			</BaseCheckboxGroup>
-			<Field.Error>{field.getMeta().errors}</Field.Error>
-			<Field.Description>{description}</Field.Description>
-		</Field.Root>
+				onBlur={field.handleBlur}
+			/>
+			<FieldError match={error !== undefined}>{error}</FieldError>
+		</Field>
 	);
-};
+}
 
 export default TSFCheckboxGroup;

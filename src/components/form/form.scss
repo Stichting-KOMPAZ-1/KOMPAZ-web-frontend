@@ -1,15 +1,61 @@
-// Shared styles to be used in scss
-//
-// @use "style/variables/mixins.scss"
-// .selector {
-//   @include form.disabled;
-// }
-@mixin disabled {
-	opacity: 0.5;
+// Shared form mixins.
+// @use "../form.scss";
+// .selector { @include form.control-box; }
+@use "/src/style/focus.scss" as focus;
+
+@mixin invalid {
+	border-color: var(--color-text-error);
+	color: var(--color-text-error);
+
+	::placeholder {
+		color: var(--color-text-error);
+	}
+}
+
+@mixin control-box {
+	border: var(--border-width-1) solid var(--color-text-muted);
+	border-radius: var(--radius-12);
+	background: var(--color-white);
+
+	@media not (prefers-reduced-motion) {
+		transition:
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	&:focus-within {
+		@include focus.ring;
+	}
+}
+
+@mixin control-box-disabled {
+	border-color: var(--color-border-disabled);
+	background: var(--color-surface-disabled);
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
+
+	:disabled {
+		cursor: not-allowed;
+	}
+
+	::placeholder {
+		color: var(--color-text-disabled);
+	}
+}
+
+@mixin control-box-readonly {
+	border-color: var(--color-border-disabled);
+	background: var(--color-surface-disabled);
+	color: var(--color-text-disabled);
+}
+
+@mixin choice-disabled {
+	border-color: var(--color-border-disabled);
+	background: var(--color-surface-disabled);
 	cursor: not-allowed;
 }
 
-@mixin invalid {
-	border-color: currentColor;
-	color: var(--color-error-500);
+@mixin choice-label-disabled {
+	color: var(--color-text-disabled);
+	cursor: not-allowed;
 }

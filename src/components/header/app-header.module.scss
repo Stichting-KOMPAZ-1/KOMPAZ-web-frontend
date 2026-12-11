@@ -1,23 +1,86 @@
+@use "/src/style/breakpoints.scss" as bp;
+@use "/src/style/focus.scss" as focus;
+
 .header {
-	grid-column: main;
-	justify-content: space-between;
-	padding-block: var(--unit-4);
+	position: sticky;
+	top: 0;
+	z-index: var(--layer-header);
+	border-bottom: var(--border-width-1) solid var(--color-border);
+	background: var(--color-surface-page);
+
+	@media not (prefers-reduced-motion) {
+		transition: translate 0.2s ease;
+	}
 }
 
-.row {
+.hidden {
+	translate: 0 -100%;
+}
+
+.bar {
+	display: flex;
+	grid-column: 1 / -1;
+	align-items: center;
+	gap: var(--unit-32);
+	padding-inline: var(--unit-12);
+	min-height: var(--unit-64);
+
+	@include bp.desktop {
+		padding-inline: var(--unit-24);
+	}
+}
+
+.context {
+	display: flex;
+	grid-column: 1 / -1;
+	border-top: var(--border-width-1) solid var(--color-border);
+	padding-block: var(--unit-8);
+	padding-inline: var(--unit-12);
+
+	@include bp.desktop {
+		padding-inline: var(--unit-24);
+	}
+}
+
+.logo {
+	display: flex;
+	flex: 0 0 auto;
+	inline-size: var(--unit-80);
+	border-radius: var(--radius-12);
+
+	@include bp.desktop {
+		inline-size: var(--unit-112);
+	}
+
+	&:focus-visible {
+		@include focus.ring;
+	}
+}
+
+.nav {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	min-width: 0;
+}
+
+.links {
 	display: flex;
 	align-items: center;
 	gap: var(--unit-4);
+
+	@include bp.desktop {
+		gap: var(--unit-8);
+	}
 }
 
-.link {
+.account {
 	display: flex;
 	align-items: center;
-	gap: var(--unit-1);
-	color: black;
-	text-decoration: none;
+	margin-inline-start: auto;
+	gap: var(--unit-12);
 
-	&[data-status="active"] {
-		text-decoration: underline;
+	@include bp.desktop {
+		gap: var(--unit-24);
 	}
 }

@@ -1,20 +1,68 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { H1 } from "components/heading/heading";
+import { Heading } from "components/heading/heading";
+import ModuleCard from "components/module/module-card";
+import {
+	readingOrganizationFor,
+	useReadingOrganizationId,
+} from "components/organization/organization-utils";
+import PageError from "components/page/page-error";
+import PageLoading from "components/page/page-loading";
+import { moduleIndexOptions } from "lib/heyapi/@tanstack/react-query.gen";
 import * as m from "lib/paraglide/messages";
+import { ensureSignedInUser } from "lib/session";
 import { makePageTitle } from "lib/title";
+
 import style from "./index.module.scss";
 
+const modulesQuery = (organizationId: string | undefined) =>
+	moduleIndexOptions({ query: { pageSize: 100, organizationId } });
+
 export const Route = createFileRoute("/_app/")({
+	loaderDeps: ({ search }) => ({ organizationId: search.organizationId }),
+	loader: async ({ context, deps, location }) => {
+		const user = await ensureSignedInUser(context.queryClient, location);
+
+		return context.queryClient.ensureQueryData(
+			modulesQuery(readingOrganizationFor(user, deps.organizationId)),
+		);
+	},
 	head: () => ({
-		meta: [{ title: makePageTitle(m.home_title()) }],
+		meta: [{ title: makePageTitle(m.library_title()) }],
 	}),
-	component: HomePage,
+	errorComponent: () => <PageError>{m.library_load_error()}</PageError>,
+	pendingComponent: PageLoading,
+	component: LibraryPage,
 });
 
-function HomePage() {
+function LibraryPage() {
+	const { data: modules } = useSuspenseQuery(
+		modulesQuery(useReadingOrganizationId()),
+	);
+
 	return (
 		<div className={style.page}>
-			<H1 size="medium">{m.home_title()}</H1>
+			<Heading el="h1" size="24-32" className={style.title}>
+				{m.library_title()}
+			</Heading>
+
+			<section className={style.section}>
+				<Heading el="h2" size="20-24" className={style.title}>
+					{m.library_all_modules({ count: modules.totalCount })}
+				</Heading>
+
+				{modules.items.length > 0 ? (
+					<ul className={style.modules}>
+						{modules.items.map((module) => (
+							<li key={module.id} className={style.item}>
+								<ModuleCard module={module} />
+							</li>
+						))}
+					</ul>
+				) : (
+					<p className={style.empty}>{m.library_empty()}</p>
+				)}
+			</section>
 		</div>
 	);
 }

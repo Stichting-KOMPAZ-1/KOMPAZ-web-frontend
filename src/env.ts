@@ -1,10 +1,18 @@
 import * as z from "zod";
 
 const envSchema = z.object({
-	apiBaseUrl: z.string().default(""),
+	VITE_API_BASEURL: z.string().default(""),
+	VITE_API_CSRF_PATH: z.string().default("/sanctum/csrf-cookie"),
+	VITE_GA_MEASUREMENT_ID: z.string().default(""),
 });
 
-const env = envSchema.parse(import.meta.env);
+const parsed = envSchema.parse(import.meta.env);
+
+const env = {
+	apiBaseUrl: parsed.VITE_API_BASEURL,
+	apiCsrfPath: parsed.VITE_API_CSRF_PATH,
+	gaMeasurementId: parsed.VITE_GA_MEASUREMENT_ID,
+};
 
 export default env;
-export type Env = z.infer<typeof envSchema>;
+export type Env = typeof env;

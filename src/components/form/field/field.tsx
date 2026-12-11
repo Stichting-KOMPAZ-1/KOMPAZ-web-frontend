@@ -1,113 +1,55 @@
-import {
-	Field as BaseField,
-	type FieldRootProps as BaseFieldRootProps,
-} from "@base-ui/react/field";
+import { Field as BaseField } from "@base-ui/react/field";
 import clsx from "clsx";
-import { ErrorText } from "components/error-text/error-text";
-import { normalizeFieldErrors } from "lib/forms/validation-helpers";
+import Icon from "components/icon/icon";
 import * as m from "lib/paraglide/messages";
+
 import style from "./field.module.scss";
 
-/**
- * Styling for fields, to wrap your form control with
- */
-const FieldRoot = ({
-	className,
-	...props
-}: FieldRootProps) => (
-	<BaseField.Root
-		className={clsx(style.field, className)}
-		{...props}
-	></BaseField.Root>
-);
-export type FieldRootProps = BaseFieldRootProps & {
+type Styled<TProps> = Omit<TProps, "className"> & {
 	className?: string;
 };
 
-/**
- * Styled Field.Label. Won't render without children
- */
-const FieldLabel = ({
+export function Field({ className, ...props }: Styled<BaseField.Root.Props>) {
+	return <BaseField.Root {...props} className={clsx(style.root, className)} />;
+}
+
+export function FieldOptional() {
+	return <span className={style.optional}>&nbsp;({m.forms_optional()})</span>;
+}
+
+export function FieldLabel({
+	className,
 	children,
-	required,
+	optional = false,
 	...props
-}: FieldLabelProps) =>
-	children && (
-		<BaseField.Label className={style.label} {...props}>
-			{children}{" "}
-			{!required && (
-				<span className={style.optional}>
-					{m.forms_optional()}
-				</span>
-			)}
+}: Styled<BaseField.Label.Props> & { optional?: boolean }) {
+	return (
+		<BaseField.Label {...props} className={clsx(style.label, className)}>
+			{children}
+			{optional && <FieldOptional />}
 		</BaseField.Label>
 	);
-export type FieldLabelProps = BaseField.Label.Props & {
-	required?: boolean;
-};
+}
 
-/**
- * A paragraph styled like a field label
- */
-const FieldLabelLike = ({
-	children,
-	required,
-	...props
-}: FieldLabelLikeProps) =>
-	children && (
-		<p className={style.label} {...props}>
-			{children}{" "}
-			{!required && (
-				<span className={style.optional}>
-					{m.forms_optional()}
-				</span>
-			)}
-		</p>
-	);
-export type FieldLabelLikeProps =
-	React.ComponentProps<"p"> & {
-		required?: boolean;
-	};
-
-/**
- * Styled Field.Description
- */
-const FieldDescription = ({
-	children,
+export function FieldHint({
 	className,
 	...props
-}: BaseField.Description.Props) =>
-	children && (
-		<BaseField.Description
-			className={clsx(style.description, className)}
-			{...props}
-		>
-			{children}
-		</BaseField.Description>
+}: Styled<BaseField.Description.Props>) {
+	return (
+		<BaseField.Description {...props} className={clsx(style.hint, className)} />
 	);
+}
 
-/**
- * Custom Field.Error
- * Normalizes given errors to array of strings
- */
-const FieldError = ({
-	children: errors,
-}: BaseField.Error.Props) => (
-	<BaseField.Error
-		match
-		render={({ children, ...props }) => (
-			<ErrorText el="span" {...props}>
-				{normalizeFieldErrors(errors)}
-			</ErrorText>
-		)}
-	/>
-);
-
-export default {
-	...BaseField,
-	Root: FieldRoot,
-	Label: FieldLabel,
-	LabelLike: FieldLabelLike,
-	Description: FieldDescription,
-	Error: FieldError,
-};
+export function FieldError({
+	className,
+	children,
+	...props
+}: Styled<BaseField.Error.Props> &
+	Required<Pick<BaseField.Error.Props, "match">>) {
+	return (
+		<BaseField.Error {...props} className={clsx(style.error, className)}>
+			<Icon name="triangle-alert" size={14} />
+			<span>{children}</span>
+		</BaseField.Error>
+	);
+}

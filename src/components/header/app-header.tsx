@@ -1,79 +1,83 @@
-import {
-	Link,
-	linkOptions,
-	useNavigate,
-} from "@tanstack/react-router";
-import Logo from "assets/icons/logo.svg?react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import clsx from "clsx";
-import { Button, Select } from "components/form";
-import { postApiAuthLogout } from "lib/heyapi";
-import { useLocale } from "lib/i18n";
+import Button from "components/button/button";
+import Icon from "components/icon/icon";
+import OrganizationLogo from "components/organization/organization-logo";
+import OrganizationPicker from "components/organization/organization-picker";
+import { useOrganizationLogoUrl } from "components/organization/organization-utils";
+import { useHideOnScrollDown } from "hooks/use-hide-on-scroll-down";
+import { authRevoke } from "lib/heyapi";
+import { authMeOptions } from "lib/heyapi/@tanstack/react-query.gen";
 import * as m from "lib/paraglide/messages";
-import type { Locale } from "lib/paraglide/runtime";
-import { locales, setLocale } from "lib/paraglide/runtime";
+import { usePermissions } from "lib/permissions";
+
+import NavItem from "./nav-item";
+
 import style from "./app-header.module.scss";
 
-const links = linkOptions([
-	{
-		to: "/",
-		icon: <Logo width="1rem" />,
-		label: m.home_title,
-	},
-	{
-		to: "/form-example",
-		icon: "📋",
-		label: () => "Form",
-	},
-]);
+export const headerHeight = 64;
 
-const AppHeader = () => {
-	const locale = useLocale();
+type Props = {
+	logoUrl?: string | null;
+	organizationName?: string | null;
+};
+
+const AppHeader = ({ logoUrl, organizationName }: Props) => {
 	const navigate = useNavigate();
-
-	const languageOptions = locales
-		.toSorted((a, b) => a.localeCompare(b, locale))
-		.map((lang) => ({
-			value: lang,
-			label:
-				new Intl.DisplayNames([lang], {
-					type: "language",
-				}).of(lang) ?? "",
-		}));
+	const queryClient = useQueryClient();
+	const { data: user } = useQuery(authMeOptions());
+	const { canManageOrganization, canViewAnyOrganization } = usePermissions();
+	const ownLogoUrl = useOrganizationLogoUrl();
+	const hidden = useHideOnScrollDown(headerHeight);
 
 	const handleLogout = async () => {
-		await postApiAuthLogout();
-		navigate({ to: "/login" });
+		await authRevoke().catch(() => undefined);
+		queryClient.clear();
+		await navigate({ to: "/login" });
 	};
 
 	return (
-		<header>
-			<div className={clsx([style.header, style.row])}>
-				<nav className={style.row}>
-					{links.map((link) => (
-						<Link
-							key={link.to}
-							to={link.to}
-							className={style.link}
-						>
-							{link.icon}
-							<span>{link.label()}</span>
-						</Link>
-					))}
-				</nav>
-				<div className={style.row}>
-					<Select
-						name="lang"
-						options={languageOptions}
-						defaultValue={locale.toString()}
-						onChange={({ currentTarget: { value } }) =>
-							setLocale(value as Locale)
-						}
+		<header className={clsx(style.header, hidden && style.hidden)}>
+			<div className={style.bar}>
+				<Link to="/" className={style.logo} aria-label={m.nav_library()}>
+					<OrganizationLogo
+						src={logoUrl === undefined ? ownLogoUrl : logoUrl}
 					/>
-					<Button onClick={handleLogout}>
-						{m.nav_logout()}
-					</Button>
-				</div>
+				</Link>
+				<nav className={style.nav} aria-label={m.nav_label()}>
+					<div className={style.links}>
+						<NavItem
+							to="/"
+							activeOptions={{ exact: true }}
+							label={m.nav_library()}
+						/>
+						{canManageOrganization && (
+							<NavItem to="/admin" icon="shield" label={m.nav_admin()} />
+						)}
+					</div>
+					<div className={style.account}>
+						<NavItem
+							to="/profile"
+							icon="user-cog"
+							label={user?.name ?? m.nav_profile()}
+							hideLabelOnMobile
+						/>
+						<Button
+							variant="link"
+							onClick={handleLogout}
+							aria-label={m.nav_logout()}
+						>
+							<Icon name="log-out" />
+						</Button>
+					</div>
+				</nav>
 			</div>
+			{canViewAnyOrganization && (
+				<div className={style.context}>
+					<OrganizationPicker organizationName={organizationName} />
+				</div>
+			)}
 		</header>
 	);
 };

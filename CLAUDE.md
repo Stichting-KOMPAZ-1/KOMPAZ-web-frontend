@@ -8,20 +8,21 @@ You are working in a production TypeScript + React repository. Make safe, minima
 
 ## Stack
 
-| Concern         | Tool                                                                |
-| --------------- | ------------------------------------------------------------------- |
-| Package manager | `bun`                                                               |
-| Build           | Vite                                                                |
-| Framework       | React 19 + TypeScript 5.9                                           |
-| Routing         | `@tanstack/react-router`                                            |
-| Data fetching   | `openapi-fetch` + `openapi-react-query` + `@tanstack/react-query`   |
-| API types       | Generated — `src/lib/schema.gen.d.ts` + `src/lib/validators.gen.ts` |
-| Forms           | react controlled components                                         |
-| UI primitives   | `@base-ui/react`                                                    |
-| Styling         | CSS Modules + SCSS (`sass-embedded`)                                |
-| i18n            | `@inlang/paraglide-js`                                              |
-| Unit testing    | Vitest (if applicable)                                              |
-| E2e Testing     | Playwright (if applicable)                                          |
+| Concern         | Tool                                                              |
+| --------------- | ----------------------------------------------------------------- |
+| Package manager | `bun`                                                             |
+| Build           | Vite                                                              |
+| Framework       | React 19 + TypeScript 5.9                                         |
+| Routing         | `@tanstack/react-router`                                          |
+| Data fetching   | `@hey-api/openapi-ts` SDK + `@tanstack/react-query`               |
+| API types       | Generated into `src/lib/heyapi/` from the backend OpenAPI spec    |
+| Auth            | Magic link, cookie session + CSRF — `src/lib/auth.ts`             |
+| Forms           | `@tanstack/react-form` via `src/lib/forms/index.tsx`              |
+| UI primitives   | `@base-ui/react`                                                  |
+| Styling         | CSS Modules + SCSS (`sass`)                                       |
+| i18n            | `@inlang/paraglide-js`                                            |
+| Unit testing    | **Not installed**                                                 |
+| E2e Testing     | **Not installed**                                                 |
 
 ---
 
@@ -58,7 +59,6 @@ Before implementing any interactive widget (dialog, popover, menu, select, check
 - No casts — help the compiler infer correctness through runtime logic. If a third-party type makes this impossible, cast with a comment explaining why. Last resort only.
 - No non-null assertions — prefer type guards and narrowing
 - No duplicate type definitions — reuse exported types from API, hooks, or shared modules
-- Add JSDoc to util functions you create, including at least one example. Add docs to existing util functions you edit that are missing them. Keep types in typescript.
 
 ---
 
@@ -95,7 +95,7 @@ Before implementing any interactive widget (dialog, popover, menu, select, check
 ## i18n
 
 - This project uses Paraglide JS. When in doubt about message format, arrays, pluralization, or other Paraglide-specific behavior, consult the docs at https://inlang.com/m/gerre34r/library-inlang-paraglideJs before making assumptions.
-- Messages are in `src/messages` folder
+- Messages are in `/messages/{locale}.json`, per `project.inlang/settings.json`
 - Scope keys to their feature, not a generic layer — `login_email` not `field_email`. Identical strings across features should still have separate keys so they can evolve independently.
 - Reserve `common_` only for structural UI strings unlikely to ever diverge, like `common_save` or `common_cancel`. Field labels don't qualify.
 - Use `{feature}_{concept}` as the default pattern: `login_submit`, `nav_logout`, `error_page_title`.
@@ -108,7 +108,15 @@ Before implementing any interactive widget (dialog, popover, menu, select, check
 - Change only what is necessary for the requested outcome
 - Do not refactor files you are not already modifying
 - Do not add dependencies unless clearly necessary — prefer what is already in `package.json`
-- Do not add comments unless the _why_ is non-obvious to a future reader
+
+---
+
+## Comments
+
+- No comments. Exception: a fact whose source of truth lives outside this repository. Two lines max.
+- TODOs are allowed. They must contain a ticket reference.
+- Design-system and config files may open with one block on how to use the file. Three lines max.
+- Applies to new code, comments you touch, and review.
 
 ---
 

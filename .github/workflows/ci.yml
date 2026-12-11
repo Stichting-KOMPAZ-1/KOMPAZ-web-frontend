@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, development]
+    branches: [main, staging, develop]
   pull_request:
     branches:
       - "**"
@@ -40,6 +40,8 @@ jobs:
       # nothing to resolve until this has run.
       - name: Build
         run: bun run build
+        env:
+          VITE_API_ORIGIN: ${{ vars.VITE_API_ORIGIN }}
 
       - name: Typecheck & lint
         run: bun run check
@@ -47,7 +49,7 @@ jobs:
   deploy-development:
     name: Deploy to App Platform (development)
     needs: checks
-    if: github.ref == 'refs/heads/development'
+    if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -56,11 +58,26 @@ jobs:
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
-      # App Platform builds the Dockerfile itself; --wait makes this job fail if
-      # that build or the health check does, so a red pipeline means a bad deploy
+      # App Platform builds the static site itself; --wait makes this job fail if
+      # that build does, so a red pipeline means a bad deploy
       # rather than just a failed API call.
       - name: Trigger deployment
         run: doctl apps create-deployment "${{ secrets.DO_APP_ID_DEVELOPMENT }}" --wait
+
+  deploy-staging:
+    name: Deploy to App Platform (staging)
+    needs: checks
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+
+      - name: Trigger deployment
+        run: doctl apps create-deployment "${{ secrets.DO_APP_ID_STAGING }}" --wait
 
   deploy-production:
     name: Deploy to App Platform (production)

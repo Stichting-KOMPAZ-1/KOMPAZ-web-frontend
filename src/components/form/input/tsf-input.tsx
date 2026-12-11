@@ -1,50 +1,51 @@
-import { Field as BaseField } from "@base-ui/react/field";
-import { useFieldContext } from "lib/forms";
-import Field from "../field/field";
-import Input, { type InputProps } from "./input";
-import style from "./input.module.scss";
+import { useFieldContext } from "lib/forms/form-context";
+import { visibleError } from "lib/forms/validation-helpers";
 
-type Props = InputProps & {
+import { Field, FieldError, FieldHint, FieldLabel } from "../field/field";
+import { Input } from "./input";
+
+type Props = Omit<
+	React.ComponentProps<typeof Input>,
+	"name" | "value" | "onValueChange" | "onBlur" | "className"
+> & {
 	label?: string;
-	description?: string;
-	noError?: true; // Handy for multiple small fields in a row
+	optional?: boolean;
+	hint?: string;
+	noError?: boolean;
+	className?: string;
 };
 
-const TSFInput = ({
-	type = "text",
+export function TSFInput({
 	label,
-	description,
-	required,
-	noError,
+	hint,
+	optional = false,
+	noError = false,
 	className,
 	...props
-}: Props) => {
+}: Props) {
 	const field = useFieldContext<string>();
+	const error = visibleError(field.state.meta);
 
 	return (
-		<Field.Root>
-			<Field.Label required={required}>{label}</Field.Label>
+		<Field
+			className={className}
+			invalid={error !== undefined}
+			touched={field.state.meta.isTouched}
+			dirty={field.state.meta.isDirty}
+		>
+			{label && <FieldLabel optional={optional}>{label}</FieldLabel>}
+			{hint && <FieldHint>{hint}</FieldHint>}
 			<Input
-				type={type}
-				className={style.input}
-				value={field.state.value}
-				onChange={(evt) =>
-					field.handleChange(evt.target.value)
-				}
-				onBlur={field.handleBlur}
-				aria-invalid={!field.state.meta.isValid}
 				{...props}
+				name={field.name}
+				value={field.state.value}
+				aria-required={optional ? undefined : true}
+				onValueChange={(value) => field.handleChange(value)}
+				onBlur={field.handleBlur}
 			/>
-			{!noError && (
-				<BaseField.Label className={style.errorLabel}>
-					<Field.Error>
-						{field.getMeta().errors}
-					</Field.Error>
-				</BaseField.Label>
-			)}
-			<Field.Description>{description}</Field.Description>
-		</Field.Root>
+			<FieldError match={!noError && error !== undefined}>{error}</FieldError>
+		</Field>
 	);
-};
+}
 
 export default TSFInput;

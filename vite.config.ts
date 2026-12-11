@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import * as path from "node:path";
+
 import { heyApiPlugin } from "@hey-api/vite-plugin";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
@@ -7,8 +9,40 @@ import { defineConfig, loadEnv } from "vite";
 import https from "vite-plugin-mkcert";
 import svgr from "vite-plugin-svgr";
 import viteTsConfigPaths from "vite-tsconfig-paths";
+
 import { name } from "./package.json";
+import { baseLocale } from "./project.inlang/settings.json";
 import { translatedPathnames } from "./router-i18n";
+
+const documentLocale = () => ({
+	name: "document-locale",
+	transformIndexHtml: (html: string) => html.replaceAll("%LOCALE%", baseLocale),
+});
+
+type ProxyHost = {
+	origin?: string;
+	primary?: boolean;
+	paths?: Record<string, unknown>;
+};
+
+/**
+ * The paths the backend serves, read from the development environment in
+ * proxy/proxy.json so the dev server and the proxy can never disagree: every
+ * path of its primary hostname that goes to another origin than the frontend.
+ */
+const backendPaths = (): string[] => {
+	const { environments } = JSON.parse(
+		readFileSync(path.resolve(__dirname, "proxy/proxy.json"), "utf8"),
+	);
+	const hosts: ProxyHost[] = Object.values(environments.development.hosts);
+	const host = hosts.find((candidate) => candidate.primary) ?? hosts[0];
+
+	return Object.entries(host.paths ?? {})
+		.filter(
+			([, origin]) => typeof origin === "string" && origin !== host.origin,
+		)
+		.map(([prefix]) => prefix);
+};
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -16,17 +50,18 @@ export default defineConfig(({ mode }) => {
 
 	return {
 		plugins: [
+			documentLocale(),
 			paraglideVitePlugin({
 				project: "./project.inlang",
 				outdir: "./src/lib/paraglide",
-				strategy: ["url", "localStorage", "baseLocale"],
+				strategy: ["localStorage", "baseLocale"],
 				emitTsDeclarations: true,
 				urlPatterns: translatedPathnames,
 				localStorageKey: `${name}-lang`,
 			}),
 			heyApiPlugin({
 				config: {
-					input: "./openapi.yaml",
+					input: `${env.VITE_API_ORIGIN}/docs/api.json`,
 					output: "src/lib/heyapi",
 					plugins: [
 						"@hey-api/typescript",
@@ -52,10 +87,7 @@ export default defineConfig(({ mode }) => {
 			viteTsConfigPaths(),
 			svgr({
 				svgrOptions: {
-					plugins: [
-						"@svgr/plugin-svgo",
-						"@svgr/plugin-jsx",
-					],
+					plugins: ["@svgr/plugin-svgo", "@svgr/plugin-jsx"],
 					// svgProps: { fill: "currentColor" }, // enable this with caution, wether it works depends on the icon set used
 					svgoConfig: {
 						multipass: true,
@@ -92,31 +124,17 @@ export default defineConfig(({ mode }) => {
 							return "vendor-react";
 						}
 						if (
-							id.includes(
-								"/node_modules/@tanstack/react-router",
-							) ||
-							id.includes(
-								"/node_modules/@tanstack/router-core",
-							) ||
+							id.includes("/node_modules/@tanstack/react-router") ||
+							id.includes("/node_modules/@tanstack/router-core") ||
 							id.includes("/node_modules/@tanstack/history")
 						) {
 							return "vendor-router";
 						}
 						if (
-							id.includes(
-								"/node_modules/@tanstack/react-query",
-							) ||
-							id.includes(
-								"/node_modules/@tanstack/query-core",
-							)
+							id.includes("/node_modules/@tanstack/react-query") ||
+							id.includes("/node_modules/@tanstack/query-core")
 						) {
 							return "vendor-query";
-						}
-						if (
-							id.includes("/node_modules/i18next") ||
-							id.includes("/node_modules/react-i18next")
-						) {
-							return "vendor-i18n";
 						}
 					},
 				},
@@ -133,14 +151,24 @@ export default defineConfig(({ mode }) => {
 		},
 		server: {
 			open: true,
-			proxy: {
-				[env.VITE_API_BASEURL]: {
-					// TODO: Change to your actual backend
-					target: "CHANGE_ME",
-					secure: true,
-					changeOrigin: true,
-				},
-			},
+			// The backend's paths of proxy/proxy.json go to VITE_API_ORIGIN, the same
+			// list the proxy in front of every environment uses.
+			proxy: Object.fromEntries(
+				backendPaths().map((prefix) => [
+					prefix,
+					{
+						target: env.VITE_API_ORIGIN,
+						secure: true,
+						changeOrigin: true,
+						...(env.VITE_API_STATEFUL_ORIGIN && {
+							headers: {
+								Origin: env.VITE_API_STATEFUL_ORIGIN,
+								Referer: `${env.VITE_API_STATEFUL_ORIGIN}/`,
+							},
+						}),
+					},
+				]),
+			),
 		},
 	};
 });

@@ -5,11 +5,8 @@
 import type { Locale } from "./src/lib/paraglide/runtime";
 import type { FileRoutesByTo } from "./src/routeTree.gen";
 
-// All registered route paths.
 type RoutePath = keyof FileRoutesByTo;
 
-// All route paths that need to be translated.
-// Index paths are excluded. Add any others that need exclusion.
 type RequiredRoutePath = Exclude<RoutePath, `${string}/`>;
 
 type TranslatedPathname = {
@@ -29,35 +26,49 @@ function createTranslatedPathnames(
 	input: Record<RequiredRoutePath, Record<Locale, string>> &
 		Partial<Record<RoutePath, Record<Locale, string>>>,
 ): TranslatedPathname[] {
-	return Object.entries(input).map(
-		([pattern, locales]) => ({
-			pattern: toUrlPattern(pattern),
-			localized: Object.entries(locales ?? {}).map(
-				([locale, path]) =>
-					[locale as Locale, toUrlPattern(path)] satisfies [
-						Locale,
-						string,
-					],
-			),
-		}),
-	);
+	return Object.entries(input).map(([pattern, locales]) => ({
+		pattern: toUrlPattern(pattern),
+		localized: Object.entries(locales ?? {}).map(
+			([locale, path]) =>
+				[locale as Locale, toUrlPattern(path)] satisfies [Locale, string],
+		),
+	}));
 }
 
 /**
  * Add a route's translations here, keyed by its router path.
  */
-export const translatedPathnames =
-	createTranslatedPathnames({
-		"/login": {
-			"en-US": "/login",
-			"nl-NL": "/inloggen",
-		},
-		"/forgot-password": {
-			"en-US": "/forgot-password",
-			"nl-NL": "/wachtwoord-vergeten",
-		},
-		"/form-example": {
-			"en-US": "/form-example",
-			"nl-NL": "/formulier-voorbeeld",
-		},
-	});
+export const translatedPathnames = createTranslatedPathnames({
+	"/login": {
+		"en-US": "/login",
+		"nl-NL": "/inloggen",
+	},
+	"/admin": {
+		"en-US": "/admin",
+		"nl-NL": "/beheer",
+	},
+	"/modules/$moduleId": {
+		"en-US": "/modules/$moduleId",
+		"nl-NL": "/modules/$moduleId",
+	},
+	"/delen/$organizationSlug/$moduleSlug/$eLearningSlug": {
+		"en-US": "/share/$organizationSlug/$moduleSlug/$eLearningSlug",
+		"nl-NL": "/delen/$organizationSlug/$moduleSlug/$eLearningSlug",
+	},
+	"/delen/$organizationSlug/$moduleSlug/$eLearningSlug/chapters/$chapterId": {
+		"en-US":
+			"/share/$organizationSlug/$moduleSlug/$eLearningSlug/chapters/$chapterId",
+		"nl-NL":
+			"/delen/$organizationSlug/$moduleSlug/$eLearningSlug/hoofdstukken/$chapterId",
+	},
+	"/delen/$organizationSlug/$moduleSlug/$eLearningSlug/parts/$partId": {
+		"en-US":
+			"/share/$organizationSlug/$moduleSlug/$eLearningSlug/parts/$partId",
+		"nl-NL":
+			"/delen/$organizationSlug/$moduleSlug/$eLearningSlug/onderdelen/$partId",
+	},
+	"/profile": {
+		"en-US": "/profile",
+		"nl-NL": "/profiel",
+	},
+});

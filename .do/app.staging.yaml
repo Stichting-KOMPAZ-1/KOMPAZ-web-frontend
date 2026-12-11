@@ -1,0 +1,64 @@
+# App Platform spec for the staging frontend.
+#
+# After creation DigitalOcean holds the live spec. This file is the bootstrap and
+# the record of which variables an environment needs -- it is not kept in sync
+# automatically, so change both when one of them moves.
+name: kompaz-web-frontend-staging
+region: ams
+
+# CI calls `doctl apps create-deployment --wait`, so a failed build already fails
+# the workflow. This catches the deploys CI is not watching, and a domain whose
+# certificate stops renewing.
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
+
+# No domains: kompaz.staging.igne.link is served by IGNE's shared staging
+# proxy (proxy/proxy.json), which reaches this app on its own .ondigitalocean.app
+# hostname. A hostname here would take the name away from the proxy.
+
+static_sites:
+  - name: web
+    # A static site: App Platform picks the Bun buildpack from bun.lock, installs the
+    # packages and runs the build, and serves dist/ from its CDN. No container to
+    # run or pay for. Page loads of SPA routes get index.html from the proxy
+    # (spaFallback in proxy/proxy.json).
+    build_command: bun run build
+    output_dir: dist
+
+    github:
+      repo: Stichting-KOMPAZ-1/KOMPAZ-web-frontend
+      branch: staging
+      # CI gates on build, typecheck and lint before it calls
+      # `doctl apps create-deployment`, so DigitalOcean must not also deploy by
+      # itself the moment a commit lands.
+      deploy_on_push: false
+
+    envs:
+      # Inlined into the bundle by Vite, hence BUILD_TIME. A path rather than a
+      # URL: the proxy in front sends it to the backend on this same origin.
+      - key: VITE_API_BASEURL
+        scope: BUILD_TIME
+        value: /api
+
+      # The backend the API client is generated from: the build fetches
+      # {VITE_API_ORIGIN}/docs/api.json, so it is BUILD_TIME and the bundle never
+      # calls it. Without it the build asks for /docs/api.json, generates no
+      # client and fails on "Could not resolve ./heyapi/client.gen".
+      - key: VITE_API_ORIGIN
+        scope: BUILD_TIME
+        value: https://backend.kompaz.staging.igne.link
+
+      # Google Analytics 4, inlined into the bundle. Staging's own property, so
+      # test traffic here never lands in production's figures.
+      - key: VITE_GA_MEASUREMENT_ID
+        scope: BUILD_TIME
+        value: G-1ZC5NDVVJJ
+
+ingress:
+  rules:
+    - component:
+        name: web
+      match:
+        path:
+          prefix: /
