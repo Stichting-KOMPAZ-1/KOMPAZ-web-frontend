@@ -64,7 +64,7 @@
 			"branch": "main",
 			"origins": {
 				"web": {
-					"url": "https://<production app>.ondigitalocean.app",
+					"url": "https://kompaz-web-frontend-jr9u7.ondigitalocean.app",
 					"repository": "https://github.com/Stichting-KOMPAZ-1/KOMPAZ-web-frontend",
 					"spaFallback": true
 				},
