@@ -59,6 +59,35 @@
 					}
 				}
 			}
+		},
+		"production": {
+			"branch": "main",
+			"origins": {
+				"web": {
+					"url": "https://<production app>.ondigitalocean.app",
+					"repository": "https://github.com/Stichting-KOMPAZ-1/KOMPAZ-web-frontend",
+					"spaFallback": true
+				},
+				"api": {
+					"url": "https://en-j8qfex.eu-w1a.frbit.app",
+					"repository": "https://github.com/Stichting-KOMPAZ-1/KOMPAZ-web-backend"
+				}
+			},
+			"hosts": {
+				"<production hostname>": {
+					"origin": "web",
+					"primary": true,
+					"paths": {
+						"/api": "api",
+						"/sanctum": "api",
+						"/nova": "api",
+						"/nova-api": "api",
+						"/nova-vendor": "api",
+						"/vendor/nova": "api",
+						"/beheer": "api"
+					}
+				}
+			}
 		}
 	}
 }

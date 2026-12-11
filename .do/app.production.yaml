@@ -1,13 +1,11 @@
 # App Platform spec for the production frontend.
 #
-# NOT READY TO APPLY. The production backend has no code deployed: its fortrabbit
-# app (en-j8qfex) answers every path with fortrabbit's own 403 "no code has been
-# deployed yet" page, and it has no custom domain yet. Fill in VITE_API_ORIGIN
-# below once it is deployed, then:
-#   doctl apps create --spec .do/app.production.yaml
-# Then put the id it prints into the DO_APP_ID_PRODUCTION repository secret, and
-# point the domain at it: igne.link is on Cloudflare, so a CNAME from the
-# hostname to the app's *.ondigitalocean.app domain, DNS only (grey cloud), so
+# Production runs a proxy of its own (the `proxy` service), not the shared ones:
+# the customer's hostname points at this app, the proxy sends the backend paths of
+# proxy/proxy.json to fortrabbit (en-j8qfex) and the rest to the static site on
+# the app's own *.ondigitalocean.app hostname. Apply with:
+#   doctl apps update <DO_APP_ID_PRODUCTION> --spec .do/app.production.yaml
+# The hostname gets a CNAME to that *.ondigitalocean.app hostname, DNS only, so
 # DigitalOcean can issue its certificate.
 #
 # After creation DigitalOcean holds the live spec. This file is the bootstrap and
@@ -20,9 +18,35 @@ alerts:
   - rule: DEPLOYMENT_FAILED
   - rule: DOMAIN_FAILED
 
-# No domain yet. Production runs a proxy of its own (not the shared ones): once the
-# hostname is decided, add a `production` environment to proxy/proxy.json and the
-# proxy service of @igne-agency/proxy's docs/templates/.do/app.yaml here.
+domains:
+  - domain: <production hostname>
+    type: PRIMARY
+
+services:
+  - name: proxy
+    github:
+      repo: Stichting-KOMPAZ-1/KOMPAZ-web-frontend
+      branch: main
+      deploy_on_push: false
+    source_dir: proxy
+    environment_slug: node-js
+    build_command: npm ci
+    run_command: npm start
+    http_port: 8080
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_count: 1
+    health_check:
+      http_path: /-/health
+    envs:
+      - key: PROXY_ENVIRONMENT
+        scope: RUN_TIME
+        value: production
+      - key: TRUST_PROXY
+        scope: RUN_TIME
+        value: "true"
+      - key: NODE_ENV
+        scope: RUN_TIME
+        value: production
 
 static_sites:
   - name: web
@@ -54,10 +78,19 @@ static_sites:
       # client and fails on "Could not resolve ./heyapi/client.gen".
       - key: VITE_API_ORIGIN
         scope: BUILD_TIME
-        value: https://CHANGE_ME
+        value: https://en-j8qfex.eu-w1a.frbit.app
 
 ingress:
   rules:
+    - component:
+        name: proxy
+      match:
+        authority:
+          exact: <production hostname>
+        path:
+          prefix: /
+    # Last: the app's own *.ondigitalocean.app hostname stays on the static site,
+    # which is how the proxy reaches it.
     - component:
         name: web
       match:
