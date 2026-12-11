@@ -11,7 +11,7 @@
 					"spaFallback": true
 				},
 				"api": {
-					"url": "https://backend.kompaz.igne.link",
+					"url": "https://en-0efyj5.eu-w1a.frbit.app",
 					"repository": "https://github.com/Stichting-KOMPAZ-1/KOMPAZ-web-backend"
 				}
 			},
@@ -40,7 +40,7 @@
 					"spaFallback": true
 				},
 				"api": {
-					"url": "https://backend.kompaz.staging.igne.link",
+					"url": "https://en-jf4twu.eu-w1a.frbit.app",
 					"repository": "https://github.com/Stichting-KOMPAZ-1/KOMPAZ-web-backend"
 				}
 			},
@@ -57,6 +57,38 @@
 						"/vendor/nova": "api",
 						"/beheer": "api"
 					}
+				}
+			}
+		},
+		"production": {
+			"branch": "main",
+			"origins": {
+				"web": {
+					"url": "https://kompaz-web-frontend-jr9u7.ondigitalocean.app",
+					"repository": "https://github.com/Stichting-KOMPAZ-1/KOMPAZ-web-frontend",
+					"spaFallback": true
+				},
+				"api": {
+					"url": "https://en-j8qfex.eu-w1a.frbit.app",
+					"repository": "https://github.com/Stichting-KOMPAZ-1/KOMPAZ-web-backend"
+				}
+			},
+			"hosts": {
+				"academievoorzelfzorgnederland.nl": {
+					"origin": "web",
+					"primary": true,
+					"paths": {
+						"/api": "api",
+						"/sanctum": "api",
+						"/nova": "api",
+						"/nova-api": "api",
+						"/nova-vendor": "api",
+						"/vendor/nova": "api",
+						"/beheer": "api"
+					}
+				},
+				"www.academievoorzelfzorgnederland.nl": {
+					"redirect": "academievoorzelfzorgnederland.nl"
 				}
 			}
 		}
