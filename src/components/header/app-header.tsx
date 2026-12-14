@@ -53,7 +53,7 @@ const AppHeader = ({ logoUrl, organizationName }: Props) => {
 							label={m.nav_library()}
 						/>
 						{canManageOrganization && (
-							<NavItem to="/admin" icon="shield" label={m.nav_admin()} />
+							<NavItem href="/nova" icon="shield" label={m.nav_admin()} />
 						)}
 					</div>
 					<div className={style.account}>

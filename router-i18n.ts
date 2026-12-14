@@ -43,10 +43,6 @@ export const translatedPathnames = createTranslatedPathnames({
 		"en-US": "/login",
 		"nl-NL": "/inloggen",
 	},
-	"/admin": {
-		"en-US": "/admin",
-		"nl-NL": "/beheer",
-	},
 	"/modules/$moduleId": {
 		"en-US": "/modules/$moduleId",
 		"nl-NL": "/modules/$moduleId",
