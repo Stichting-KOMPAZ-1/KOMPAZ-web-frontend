@@ -20,7 +20,7 @@ const OrganizationPicker = ({ organizationName }: Props) => {
 	const organizationId = useSelectedOrganizationId() ?? user.organizationId;
 	const { data, isSuccess } = useQuery({
 		enabled: organizationName === undefined,
-		...organizationsOptions,
+		...organizationsOptions(),
 		select: (page) =>
 			page.items.map(({ id, name }) => ({ value: id, label: name })),
 	});

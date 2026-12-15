@@ -10,9 +10,10 @@ export const selectedOrganizationSearchSchema = z.object({
 	organizationId: z.optional(z.string()),
 });
 
-export const organizationsOptions = organizationIndexOptions({
-	query: { pageSize: 100 },
-});
+export const organizationsOptions = () =>
+	organizationIndexOptions({
+		query: { pageSize: 100 },
+	});
 
 export const selectedOrganizationFor = (
 	user: UserResource,
@@ -46,7 +47,7 @@ export const useReadingOrganizationId = () => {
 export const useSelectedOrganization = () => {
 	const organizationId = useSelectedOrganizationId();
 	const { data } = useQuery({
-		...organizationsOptions,
+		...organizationsOptions(),
 		enabled: organizationId !== undefined,
 		select: (page) => page.items.find(({ id }) => id === organizationId),
 	});

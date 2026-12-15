@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import ButtonLink from "components/button/button-link";
 import ContactSection from "components/contact/contact-section";
 import { Heading } from "components/heading/heading";
@@ -17,7 +17,7 @@ import PageError from "components/page/page-error";
 import PageLoading from "components/page/page-loading";
 import PageNotFound from "components/page/page-not-found";
 import Pill from "components/pill/pill";
-import { problemDetail } from "lib/api/error-helpers";
+import { problemDetail, problemStatus } from "lib/api/error-helpers";
 import { moduleShowOptions } from "lib/heyapi/@tanstack/react-query.gen";
 import { notFoundOn404 } from "lib/not-found";
 import * as m from "lib/paraglide/messages";
@@ -27,16 +27,24 @@ import { makePageTitle } from "lib/title";
 import style from "./$moduleId.module.scss";
 
 export const Route = createFileRoute("/_app/modules/$moduleId")({
-	staticData: { organizationFixed: true },
 	loaderDeps: ({ search }) => ({ organizationId: search.organizationId }),
-	loader: async ({ context, params, deps, location }) => {
+	loader: async ({ context, params, deps, location, cause }) => {
 		const path = { module: params.moduleId };
 		const user = await ensureSignedInUser(context.queryClient, location);
 		const organizationId = readingOrganizationFor(user, deps.organizationId);
 
 		return context.queryClient
 			.ensureQueryData(moduleShowOptions({ path, query: { organizationId } }))
-			.catch(notFoundOn404);
+			.catch((error: unknown) => {
+				const switchedOrganization = cause === "stay";
+				if (switchedOrganization && problemStatus(error) === 404) {
+					throw redirect({
+						to: "/",
+						search: { organizationId: deps.organizationId },
+					});
+				}
+				return notFoundOn404(error);
+			});
 	},
 	head: ({ loaderData }) => ({
 		meta: [{ title: makePageTitle(loaderData?.name ?? "") }],
